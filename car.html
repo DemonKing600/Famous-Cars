@@ -1,0 +1,326 @@
+<html>
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Dream Cars Garage</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif
+}
+
+body{
+color:white;
+background:linear-gradient(270deg,#020617,#0f172a,#020617);
+background-size:600% 600%;
+animation:bgmove 10s infinite;
+}
+
+@keyframes bgmove{
+0%{background-position:0% 50%}
+50%{background-position:100% 50%}
+100%{background-position:0% 50%}
+}
+
+header{
+height:80vh;
+background:linear-gradient(rgba(0,0,0,.7),rgba(0,0,0,.7)),
+url('https://images.unsplash.com/photo-1503376780353-7e6692767b70');
+background-size:cover;
+background-position:center;
+display:flex;
+align-items:center;
+justify-content:center;
+text-align:center;
+}
+
+header h1{
+font-size:60px;
+color:#38bdf8;
+text-shadow:0 0 15px #38bdf8;
+}
+
+header p{
+margin-top:10px;
+font-size:20px;
+}
+
+.controls{
+text-align:center;
+margin:30px;
+}
+
+.controls input,.controls select{
+padding:10px;
+border-radius:8px;
+border:none;
+margin:5px;
+}
+
+.controls button{
+padding:10px 15px;
+border:none;
+border-radius:8px;
+background:#38bdf8;
+cursor:pointer;
+}
+
+section{
+padding:40px 8%;
+}
+
+.cars{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:25px;
+}
+
+.card{
+background:#0f172a;
+border-radius:15px;
+overflow:hidden;
+cursor:pointer;
+transition:.3s;
+border:1px solid #1e293b;
+}
+
+.card:hover{
+transform:scale(1.05);
+box-shadow:0 0 15px #38bdf8;
+}
+
+.card img{
+width:100%;
+height:180px;
+object-fit:cover;
+}
+
+.card h3{
+padding:15px;
+text-align:center;
+}
+
+.popup{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,.85);
+display:none;
+align-items:center;
+justify-content:center;
+}
+
+.popup-content{
+background:#0f172a;
+padding:25px;
+border-radius:15px;
+text-align:center;
+max-width:400px;
+}
+
+.popup img{
+width:100%;
+border-radius:10px;
+margin-bottom:10px;
+}
+
+.popup a{
+display:inline-block;
+margin-top:10px;
+padding:10px 20px;
+background:#38bdf8;
+color:black;
+border-radius:8px;
+text-decoration:none;
+font-weight:bold;
+}
+
+.close{
+display:block;
+margin-top:15px;
+cursor:pointer;
+color:red;
+}
+
+footer{
+text-align:center;
+padding:20px;
+margin-top:30px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<div>
+<h1>Dream Cars Garage</h1>
+<p>Explore Famous Supercars 🚗🔥</p>
+</div>
+
+</header>
+
+
+<div class="controls">
+
+<input type="text" id="search" placeholder="Search cars">
+
+<select id="filter">
+<option value="all">All</option>
+<option value="supercar">Supercar</option>
+<option value="hypercar">Hypercar</option>
+<option value="suv">SUV</option>
+<option value="electric">Electric</option>
+</select>
+
+<button onclick="filterCars()">Search</button>
+
+</div>
+
+
+<section>
+
+<div class="cars" id="carGallery"></div>
+
+</section>
+
+
+<div class="popup" id="popup">
+
+<div class="popup-content">
+
+<img id="popupImg">
+
+<h2 id="popupTitle"></h2>
+
+<p id="popupText"></p>
+
+<a id="popupLink" target="_blank">Read More</a>
+
+<span class="close" onclick="closePopup()">Close</span>
+
+</div>
+
+</div>
+
+
+<footer>
+
+<p>© 2026 Dream Cars Garage</p>
+
+</footer>
+
+
+<script>
+
+let cars=[
+
+{name:"Bugatti Chiron",img:"https://images.unsplash.com/photo-1502877338535-766e1452684a",info:"A hypercar capable of 400 km/h.",link:"https://www.bugatti.com",type:"hypercar"},
+
+{name:"Lamborghini Aventador",img:"https://images.unsplash.com/photo-1542362567-b07e54358753",info:"A V12 Lamborghini supercar.",link:"https://www.lamborghini.com",type:"supercar"},
+
+{name:"Ferrari 488",img:"https://images.unsplash.com/photo-1503736334956-4c8f8e92946d",info:"Iconic Italian performance car.",link:"https://www.ferrari.com",type:"supercar"},
+
+{name:"Porsche 911",img:"https://images.unsplash.com/photo-1511919884226-fd3cad34687c",info:"Legendary German sports car.",link:"https://www.porsche.com",type:"supercar"},
+
+{name:"McLaren 720S",img:"https://tse4.mm.bing.net/th/id/OIP.zSI-E876IppzZ5dzLZtAOwHaEK?w=474&h=379&c=7&p=0",info:"Lightweight British supercar.",link:"https://cars.mclaren.com",type:"supercar"},
+
+{name:"BMW M4",img:"https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8",info:"Luxury performance coupe.",link:"https://www.bmw.com",type:"supercar"},
+
+{name:"Audi R8",img:"https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6",info:"A powerful V10 sports car.",link:"https://www.audi.com",type:"supercar"},
+
+{name:"Ford Mustang",img:"https://images.unsplash.com/photo-1552519507-da3b142c6e3d",info:"Iconic American muscle car.",link:"https://www.ford.com",type:"supercar"},
+
+{name:"Mercedes AMG GT",img:"https://stimg.cardekho.com/images/carexteriorimages/630x420/Mercedes-Benz/AMG-GT-Coupe/11053/1763470161601/front-left-side-47.jpg?tr=w-664",info:"Luxury German performance car.",link:"https://www.mercedes-benz.com",type:"supercar"},
+
+{name:"Mahindra Thar",img:"https://img-ik.cars.co.za/news-site-za/images/2020/08/tharMAIN.jpg",info:"Rugged off-road SUV.",link:"https://auto.mahindra.com/suv/thar",type:"suv"},
+
+{name:"Tesla Model S",img:"https://tse1.mm.bing.net/th/id/OIP.JPJ-Vm-TN4-lTKQJk5RXPQHaEK?w=474&h=379&c=7&p=0",info:"High performance electric car.",link:"https://www.tesla.com/models",type:"electric"},
+
+{name:"Koenigsegg Jesko",img:"https://images.unsplash.com/photo-1614200187524-dc4b892acf16",info:"One of the fastest hypercars.",link:"https://www.koenigsegg.com",type:"hypercar"}
+
+]
+
+let gallery=document.getElementById("carGallery")
+
+function displayCars(list){
+
+gallery.innerHTML=""
+
+list.forEach(car=>{
+
+gallery.innerHTML+=`
+
+<div class="card" onclick="showPopup('${car.name}','${car.img}','${car.info}','${car.link}')">
+
+<img src="${car.img}">
+
+<h3>${car.name}</h3>
+
+</div>
+
+`
+
+})
+
+}
+
+displayCars(cars)
+
+
+function showPopup(name,img,info,link){
+
+document.getElementById("popup").style.display="flex"
+
+document.getElementById("popupTitle").innerText=name
+
+document.getElementById("popupImg").src=img
+
+document.getElementById("popupText").innerText=info
+
+document.getElementById("popupLink").href=link
+
+}
+
+
+function closePopup(){
+
+document.getElementById("popup").style.display="none"
+
+}
+
+
+function filterCars(){
+
+let search=document.getElementById("search").value.toLowerCase()
+
+let type=document.getElementById("filter").value
+
+let filtered=cars.filter(car=>{
+
+return car.name.toLowerCase().includes(search) && (type==="all"||car.type===type)
+
+})
+
+displayCars(filtered)
+
+}
+
+</script>
+
+</body>
+</html>
